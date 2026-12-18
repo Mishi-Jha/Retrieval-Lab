@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import Settings
 from app.database import init_db
+from app.routers import documents
 
 logger = logging.getLogger("retrieval_lab")
 
@@ -36,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health() -> dict:
         return {"status": "ok"}
 
+    app.include_router(documents.router)
     return app
 
 
