@@ -8,9 +8,10 @@ from fastapi.responses import JSONResponse
 
 from app.config import Settings
 from app.database import init_db
-from app.routers import documents, indexes
+from app.routers import documents, indexes, search
 from app.services.chunking import STRATEGIES
 from app.services.embeddings import SentenceTransformerEmbedder
+from app.services.retrieval import SEARCH_METHODS, Retriever
 from app.services.vector_store import VectorStore
 
 logger = logging.getLogger("retrieval_lab")
@@ -27,6 +28,7 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
     app.state.settings = settings
     app.state.embedder = embedder or SentenceTransformerEmbedder()
     app.state.vector_store = VectorStore(settings.chroma_dir)
+    app.state.retriever = Retriever(app.state.embedder, app.state.vector_store)
 
     app.add_middleware(
         CORSMiddleware,
@@ -50,11 +52,12 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
         return {
             "embedding_models": settings.embedding_models,
             "chunking_strategies": list(STRATEGIES),
-            "search_methods": ["vector", "bm25", "hybrid"],
+            "search_methods": list(SEARCH_METHODS),
         }
 
     app.include_router(documents.router)
     app.include_router(indexes.router)
+    app.include_router(search.router)
     return app
 
 

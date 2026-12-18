@@ -44,6 +44,10 @@ class VectorStore:
         result = collection.query(query_embeddings=[embedding.tolist()], n_results=min(k, count))
         return [(cid, 1.0 - dist) for cid, dist in zip(result["ids"][0], result["distances"][0])]
 
+    def get_embeddings(self, name: str, ids: list[str]) -> dict[str, np.ndarray]:
+        result = self.client.get_collection(name).get(ids=ids, include=["embeddings"])
+        return {cid: np.asarray(emb, dtype=np.float32) for cid, emb in zip(result["ids"], result["embeddings"])}
+
     def delete_document(self, name: str, document_id: int) -> None:
         try:
             self.client.get_collection(name).delete(where={"document_id": document_id})

@@ -58,3 +58,38 @@ class ChunkOut(BaseModel):
     text: str
     start_char: int
     end_char: int
+
+
+SearchMethod = Literal["vector", "bm25", "hybrid"]
+
+
+class SearchRequest(BaseModel):
+    index_id: int
+    query: str = Field(min_length=1, max_length=2000)
+    method: SearchMethod = "vector"
+    top_k: int = Field(default=5, ge=1, le=50)
+    alpha: float = Field(default=0.5, ge=0.0, le=1.0, description="Hybrid weight of the vector score")
+
+
+class SearchResult(BaseModel):
+    rank: int
+    chunk_id: str
+    score: float
+    vector_score: float | None
+    bm25_score: float | None
+    document_id: int
+    filename: str
+    position: int
+    text: str
+    start_char: int
+    end_char: int
+
+
+class SearchResponse(BaseModel):
+    index_id: int
+    query: str
+    method: str
+    top_k: int
+    alpha: float | None
+    latency_ms: float
+    results: list[SearchResult]

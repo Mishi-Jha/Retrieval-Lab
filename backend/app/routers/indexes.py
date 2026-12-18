@@ -100,4 +100,5 @@ def list_chunks(
 def delete_index(index_id: int, request: Request, db: sqlite3.Connection = Depends(get_db)):
     index = fetch_index(db, index_id)
     request.app.state.vector_store.delete_collection(index["collection_name"])
+    request.app.state.retriever.forget(index_id)
     db.execute("DELETE FROM indexes WHERE id = ?", (index_id,))
