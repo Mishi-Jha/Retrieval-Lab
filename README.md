@@ -68,10 +68,14 @@ Requirements: **Python 3.11+** and **Node.js 20+**.
 ```bash
 cd backend
 python -m venv .venv
-# Windows:      .venv\Scripts\activate
-# macOS/Linux:  source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+# Windows cmd:        .venv\Scripts\activate.bat
+# macOS/Linux:        source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+> Windows PowerShell 5.1 does not support `&&` between commands: run each command on its own line.
+> If `Activate.ps1` is blocked by the execution policy, call `.\.venv\Scripts\python.exe` directly instead.
 
 The first time an index is built with a model, Sentence Transformers downloads it from the Hugging Face
 Hub (roughly 90–130 MB per model). After that it is cached locally.
@@ -85,11 +89,18 @@ npm install
 
 ## Running
 
-Start the API (port 8000):
+Start the API (port 8000). The commands below assume the virtualenv is activated; on Windows PowerShell
+you can skip activation and call the venv's Python directly:
 
 ```bash
 cd backend
 uvicorn app.main:app --port 8000
+```
+
+```powershell
+# Windows PowerShell (no activation needed)
+cd backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --port 8000
 ```
 
 Start the UI (port 5173) in a second terminal:
@@ -109,6 +120,7 @@ With the API running:
 ```bash
 cd backend
 python scripts/seed_demo.py
+# Windows PowerShell: .\.venv\Scripts\python.exe scripts\seed_demo.py
 ```
 
 This uploads the three sample documents in `backend/sample_data/`, builds four contrasting indexes
