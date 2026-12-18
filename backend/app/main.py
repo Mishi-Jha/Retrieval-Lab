@@ -8,18 +8,25 @@ from fastapi.responses import JSONResponse
 
 from app.config import Settings
 from app.database import init_db
-from app.routers import documents
+from app.routers import documents, indexes
+from app.services.chunking import STRATEGIES
+from app.services.embeddings import SentenceTransformerEmbedder
+from app.services.vector_store import VectorStore
 
 logger = logging.getLogger("retrieval_lab")
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
+    """Create the app. `embedder` can be swapped (e.g. a fake in tests); it needs
+    an `encode(model_name, texts, is_query=False) -> np.ndarray` method."""
     settings = settings or Settings()
     settings.ensure_dirs()
     init_db(settings.db_path)
 
     app = FastAPI(title="Retrieval Lab", version="0.1.0")
     app.state.settings = settings
+    app.state.embedder = embedder or SentenceTransformerEmbedder()
+    app.state.vector_store = VectorStore(settings.chroma_dir)
 
     app.add_middleware(
         CORSMiddleware,
@@ -37,7 +44,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def health() -> dict:
         return {"status": "ok"}
 
+    @app.get("/api/options")
+    def options() -> dict:
+        """Choices the frontend offers when configuring indexes and searches."""
+        return {
+            "embedding_models": settings.embedding_models,
+            "chunking_strategies": list(STRATEGIES),
+            "search_methods": ["vector", "bm25", "hybrid"],
+        }
+
     app.include_router(documents.router)
+    app.include_router(indexes.router)
     return app
 
 

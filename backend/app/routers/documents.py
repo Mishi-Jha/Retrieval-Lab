@@ -1,9 +1,10 @@
 """Document upload and management endpoints."""
 
+import json
 import sqlite3
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile
 
 from app.config import Settings
 from app.database import row_to_dict
@@ -65,7 +66,19 @@ def get_document(document_id: int, db: sqlite3.Connection = Depends(get_db)):
 
 
 @router.delete("/{document_id}", status_code=204)
-def delete_document(document_id: int, db: sqlite3.Connection = Depends(get_db)):
-    cursor = db.execute("DELETE FROM documents WHERE id = ?", (document_id,))
-    if cursor.rowcount == 0:
+def delete_document(document_id: int, request: Request, db: sqlite3.Connection = Depends(get_db)):
+    if db.execute("SELECT 1 FROM documents WHERE id = ?", (document_id,)).fetchone() is None:
         raise HTTPException(status_code=404, detail="Document not found.")
+
+    # Remove the document from every index that contains it (chunk rows cascade in SQLite).
+    for index in db.execute("SELECT id, collection_name, document_ids FROM indexes").fetchall():
+        doc_ids = json.loads(index["document_ids"])
+        if document_id in doc_ids:
+            request.app.state.vector_store.delete_document(index["collection_name"], document_id)
+            doc_ids.remove(document_id)
+            db.execute(
+                "UPDATE indexes SET document_ids = ?, "
+                "num_chunks = (SELECT COUNT(*) FROM chunks WHERE index_id = ? AND document_id != ?) WHERE id = ?",
+                (json.dumps(doc_ids), index["id"], document_id, index["id"]),
+            )
+    db.execute("DELETE FROM documents WHERE id = ?", (document_id,))

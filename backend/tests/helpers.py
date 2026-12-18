@@ -1,5 +1,28 @@
 """Test helpers."""
 
+import re
+import zlib
+
+import numpy as np
+
+
+class FakeEmbedder:
+    """Deterministic hashed bag-of-words embedder: fast, and texts sharing words are similar."""
+
+    dim = 256
+
+    def __init__(self):
+        self.calls: list[tuple[str, int, bool]] = []
+
+    def encode(self, model_name: str, texts: list[str], is_query: bool = False) -> np.ndarray:
+        self.calls.append((model_name, len(texts), is_query))
+        vectors = np.zeros((len(texts), self.dim), dtype=np.float32)
+        for row, text in enumerate(texts):
+            for word in re.findall(r"\w+", text.lower()):
+                vectors[row, zlib.crc32(word.encode()) % self.dim] += 1.0
+        norms = np.linalg.norm(vectors, axis=1, keepdims=True)
+        return vectors / np.where(norms == 0, 1, norms)
+
 
 def make_pdf(lines: list[str]) -> bytes:
     """Build a minimal single-page PDF containing the given text lines."""
