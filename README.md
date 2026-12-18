@@ -16,6 +16,21 @@ Retrieval Lab makes those failures visible:
 - **Dashboard**: compare all experiments in charts and a sortable table, and drill down into which
   chunks each query got right or wrong.
 
+## Screenshots
+
+**Dashboard**: twelve experiments on the bundled demo test set (four indexes × three search methods).
+
+![Dashboard comparing retrieval quality and latency across experiments](docs/screenshots/dashboard.png)
+
+**Evaluate**: a test set of labelled queries with expected answer phrases, plus the experiment runner.
+
+![Evaluate page with a test set and the experiment runner](docs/screenshots/evaluate.png)
+
+**Experiment results on a large PDF** (*Operating Systems: Three Easy Pieces*, query "explain
+segmentation"): two chunk sizes × three search methods.
+
+![Experiment table comparing chunk sizes and search methods](docs/screenshots/experiments-table.png)
+
 ## Features
 
 | Area | What it does |
