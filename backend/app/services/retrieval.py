@@ -44,8 +44,11 @@ class Retriever:
         """Return (results, latency_ms). Results are ranked chunk dicts with source info."""
         if method not in SEARCH_METHODS:
             raise ValueError(f"Unknown search method '{method}'. Choose one of {SEARCH_METHODS}.")
+        # One-time setup (model loading, BM25 index build) is kept out of the measured latency.
         if method != "bm25" and hasattr(self.embedder, "load"):
-            self.embedder.load(index["embedding_model"])  # keep model loading out of the latency
+            self.embedder.load(index["embedding_model"])
+        if method != "vector":
+            self._bm25_index(db, index)
         started = time.perf_counter()
         if method == "vector":
             scored = self._vector(index, query, top_k)

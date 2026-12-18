@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import Settings
 from app.database import init_db
-from app.routers import documents, indexes, search
+from app.routers import documents, experiments, indexes, search, test_sets
 from app.services.chunking import STRATEGIES
 from app.services.embeddings import SentenceTransformerEmbedder
 from app.services.retrieval import SEARCH_METHODS, Retriever
@@ -58,6 +58,8 @@ def create_app(settings: Settings | None = None, embedder=None) -> FastAPI:
     app.include_router(documents.router)
     app.include_router(indexes.router)
     app.include_router(search.router)
+    app.include_router(test_sets.router)
+    app.include_router(experiments.router)
     return app
 
 
