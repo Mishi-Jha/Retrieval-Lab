@@ -1,0 +1,19 @@
+BrewMaster 3000 Espresso Machine - Service Manual
+
+Daily care
+Empty the drip tray and the used-grounds container every day. Wipe the steam wand with a damp cloth immediately after frothing milk, otherwise dried milk will block the nozzle. Refill the water tank with fresh, cold, filtered water.
+
+Descaling
+Mineral deposits build up inside the boiler over time and slow down heating. Run the descaling programme every 200 brewing cycles, or once a month in areas with hard water. Use only the BM-DS2 descaling solution; vinegar damages the rubber seals. The full descaling programme takes about 25 minutes and must not be interrupted.
+
+Error codes
+E-101: The water tank is empty or not seated correctly. Refill the tank and push it down until it clicks.
+E-204: The grinder is jammed. Switch the machine off, remove the bean hopper and clear any stones or foreign objects from the burrs.
+E-317: The boiler temperature sensor reports an implausible value. This usually means the sensor cable is loose. Contact an authorised service centre.
+E-450: The pump cannot build pressure. Check that the water tank is filled, then run a descaling cycle, because heavy scale often blocks the pump inlet.
+
+Replacement parts
+The brew group gasket (part number GX-77) should be replaced every 12 months to prevent leaks around the portafilter. The water filter cartridge (part number WF-12) should be replaced every two months or after 50 litres, whichever comes first.
+
+Warranty
+The BrewMaster 3000 is covered by a two-year warranty against manufacturing defects. Damage caused by skipping descaling, or by using descaling products other than BM-DS2, is not covered by the warranty.

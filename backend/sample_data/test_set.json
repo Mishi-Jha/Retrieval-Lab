@@ -1,0 +1,53 @@
+{
+  "name": "Demo: RAG + espresso manual",
+  "queries": [
+    {
+      "query": "What does error E-204 mean?",
+      "expected_phrases": ["The grinder is jammed"]
+    },
+    {
+      "query": "My coffee machine shows E-450, what should I do?",
+      "expected_phrases": ["The pump cannot build pressure"]
+    },
+    {
+      "query": "Which part number is the brew group gasket?",
+      "expected_phrases": ["part number GX-77"]
+    },
+    {
+      "query": "How often should I remove limescale from the espresso maker?",
+      "expected_phrases": ["every 200 brewing cycles"]
+    },
+    {
+      "query": "Can I clean the boiler with vinegar?",
+      "expected_phrases": ["vinegar damages the rubber seals"]
+    },
+    {
+      "query": "Is damage from skipping maintenance covered by the guarantee?",
+      "expected_phrases": ["Damage caused by skipping descaling"]
+    },
+    {
+      "query": "Why do retrieval augmented systems give wrong answers?",
+      "expected_phrases": ["They are caused by retrieval failures", "the passage that contains the answer was never shown to the model"]
+    },
+    {
+      "query": "How does overlapping chunks help?",
+      "expected_phrases": ["reduces the chance that an answer falls exactly on a boundary"]
+    },
+    {
+      "query": "What is the downside of keyword ranking?",
+      "expected_phrases": ["it only matches exact tokens", "no notion of synonyms or paraphrases"]
+    },
+    {
+      "query": "How do vector databases stay fast with millions of embeddings?",
+      "expected_phrases": ["approximate nearest neighbour indexes like HNSW"]
+    },
+    {
+      "query": "What metric rewards putting the first correct passage near the top?",
+      "expected_phrases": ["Mean reciprocal rank rewards systems"]
+    },
+    {
+      "query": "Why does combining keyword and semantic search work better?",
+      "expected_phrases": ["the two make different kinds of mistakes"]
+    }
+  ]
+}

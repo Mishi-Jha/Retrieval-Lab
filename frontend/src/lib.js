@@ -42,3 +42,7 @@ export function configLabel(index) {
 }
 
 export const pct = (v) => `${(v * 100).toFixed(1)}%`
+
+export function experimentLabel(e) {
+  return `${e.index_name} · ${e.search_method}${e.alpha !== null ? ` α=${e.alpha}` : ''}`
+}

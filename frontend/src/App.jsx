@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Dashboard from './pages/Dashboard.jsx'
 import Documents from './pages/Documents.jsx'
 import Evaluate from './pages/Evaluate.jsx'
 import Indexes from './pages/Indexes.jsx'
@@ -9,6 +10,7 @@ const PAGES = [
   { id: 'indexes', label: 'Indexes', component: Indexes },
   { id: 'search', label: 'Search', component: Search },
   { id: 'evaluate', label: 'Evaluate', component: Evaluate },
+  { id: 'dashboard', label: 'Dashboard', component: Dashboard },
 ]
 
 function currentPage() {

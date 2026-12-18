@@ -1,0 +1,11 @@
+Keyword Search, Vector Search and Hybrid Search
+
+BM25 (Best Matching 25) is the standard keyword ranking function used by search engines such as Elasticsearch and Lucene. It scores a passage by how often the query terms appear in it, weighted by how rare each term is across the whole collection. Rare words such as names or codes therefore carry a lot of weight. BM25 also normalises for passage length, so a short passage that mentions a term once can outrank a long passage that mentions it twice.
+
+The weakness of BM25 is that it only matches exact tokens. A query about "automobiles" will not find a passage that only talks about "cars". It has no notion of synonyms or paraphrases.
+
+Vector search, also called dense retrieval, encodes both the query and every passage as an embedding: a list of a few hundred numbers produced by a neural network such as a Sentence Transformer. Passages whose embeddings point in a similar direction to the query embedding are considered relevant. Similarity is usually measured with cosine similarity, which ignores vector length and compares only direction.
+
+Dense retrieval understands paraphrases well, but it can struggle with rare identifiers that the embedding model never saw during training. To make search fast over millions of vectors, vector databases such as ChromaDB use approximate nearest neighbour indexes like HNSW (Hierarchical Navigable Small World graphs) instead of comparing the query with every stored vector.
+
+Hybrid search runs keyword and vector retrieval side by side and merges the two ranked lists. A simple approach normalises both scores to the same range and takes a weighted sum, where a weight called alpha controls how much the vector score counts. Another popular approach is reciprocal rank fusion, which combines ranks instead of raw scores. Hybrid search usually beats either method alone because the two make different kinds of mistakes.
