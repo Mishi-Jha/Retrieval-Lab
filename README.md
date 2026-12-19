@@ -34,7 +34,10 @@ sentence 400/80 chunking.
 
 ![Indexes page with three ready indexes](docs/screenshots/indexes.png)
 
-**3. Search**: compare vector, BM25 and hybrid retrieval side by side on one query.
+**3. Search**: "explain segmentation" against the sentence 400 index with three search methods.
+Vector search returns passages that explain segmentation. BM25 ranks the table of contents and an
+unrelated chunk highly because they repeat the keyword. Hybrid combines the two scores, shown as
+`vec` and `bm25` on each result.
 
 ![Search page with three configurations side by side](docs/screenshots/search.png)
 
