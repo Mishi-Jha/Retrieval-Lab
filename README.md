@@ -18,18 +18,44 @@ Retrieval Lab makes those failures visible:
 
 ## Screenshots
 
-**Dashboard**: twelve experiments on the bundled demo test set (four indexes × three search methods).
+A walkthrough on a real document: the 675-page textbook *Operating Systems: Three Easy Pieces*,
+evaluated with 8 questions about memory segmentation.
 
-![Dashboard comparing retrieval quality and latency across experiments](docs/screenshots/dashboard.png)
+**1. Documents**: upload the PDF. The app extracted about 1.5 million characters of text.
 
-**Evaluate**: a test set of labelled queries with expected answer phrases, plus the experiment runner.
+![Documents page with the uploaded textbook](docs/screenshots/documents.png)
 
-![Evaluate page with a test set and the experiment runner](docs/screenshots/evaluate.png)
+**2. Indexes**: the same book indexed three ways: fixed 200-character windows, recursive 500/50 and
+sentence 400/80 chunking.
 
-**Experiment results on a large PDF** (*Operating Systems: Three Easy Pieces*, query "explain
-segmentation"): two chunk sizes × three search methods.
+![Indexes page with three ready indexes](docs/screenshots/indexes.png)
 
-![Experiment table comparing chunk sizes and search methods](docs/screenshots/experiments-table.png)
+**3. Search**: compare vector, BM25 and hybrid retrieval side by side on one query.
+
+![Search page with three configurations side by side](docs/screenshots/search.png)
+
+**4. Test set**: 8 questions, each labelled with expected answer phrases taken from the book.
+
+![Test set of segmentation questions with expected phrases](docs/screenshots/test-set.png)
+
+**5. Experiments**: 3 indexes × 3 search methods at K=5.
+
+![Experiment results table](docs/screenshots/experiments.png)
+
+What the results show:
+
+- **Sentence chunking wins on recall** (47.9% with vector search) and is the only configuration with
+  no answers split across chunks.
+- **Fixed 200-character chunks have the best MRR** (0.292): small chunks rank precisely, but one
+  answer was cut in half at a chunk boundary.
+- **Recursive 500/50 split two answers**, even though its chunks are larger, because of where its
+  boundaries fell.
+- **BM25 is the fastest** (about 5–10 ms, versus 19–47 ms when the query must be embedded), but it
+  ranks the correct chunk lower than vector search.
+
+**6. Dashboard**: the same experiments as charts, with the best configuration for each metric.
+
+![Dashboard comparing retrieval quality and latency](docs/screenshots/dashboard.png)
 
 ## Features
 
