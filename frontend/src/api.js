@@ -1,5 +1,9 @@
 // Small fetch wrapper around the FastAPI backend. Errors carry the server's `detail` message.
 
+// In development the Vite proxy forwards /api to the local backend. In production (e.g. Vercel)
+// set VITE_API_URL to the backend's public URL, such as https://<user>-retrieval-lab.hf.space
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
+
 export class ApiError extends Error {
   constructor(message, status) {
     super(message)
@@ -18,9 +22,14 @@ async function request(path, { method = 'GET', body, form } = {}) {
 
   let response
   try {
-    response = await fetch(`/api${path}`, options)
+    response = await fetch(`${API_BASE}/api${path}`, options)
   } catch {
-    throw new ApiError('Cannot reach the backend. Is the API server running on port 8000?', 0)
+    throw new ApiError(
+      API_BASE
+        ? 'Cannot reach the backend. It may be starting up: wait a minute and retry.'
+        : 'Cannot reach the backend. Is the API server running on port 8000?',
+      0,
+    )
   }
 
   if (response.status === 204) return null
