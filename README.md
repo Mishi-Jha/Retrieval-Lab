@@ -248,6 +248,7 @@ every hybrid result.
 | `RL_MAX_UPLOAD_MB` | `20` | upload size limit |
 | `RL_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | allowed browser origins when calling the API directly |
 | `RL_TORCH_THREADS` | `4` | CPU threads used for embedding |
+| `RL_MAX_LOADED_MODELS` | `0` (no limit) | embedding models kept in memory at once; least recently used is unloaded |
 | `VITE_BACKEND_URL` | `http://127.0.0.1:8000` | backend address the Vite dev proxy forwards to |
 
 To offer more embedding models, add any Sentence Transformers model name to `DEFAULT_EMBEDDING_MODELS`
@@ -265,47 +266,53 @@ disk, which serverless platforms such as Vercel do not provide.
 | Part | Host | Notes |
 |---|---|---|
 | Frontend | [Vercel](https://vercel.com) | static Vite build, redeployed on every push to `main` |
-| Backend | [Hugging Face Spaces](https://huggingface.co/spaces) (Docker) | free CPU tier: 2 vCPU, 16 GB RAM |
+| Backend | [Render](https://render.com) (Docker, free instance) | built from `backend/Dockerfile` |
 
-### Backend on Hugging Face Spaces
+### Backend on Render
 
-1. Create a Space: **New Space**, SDK **Docker**, template **Blank**, hardware **CPU basic (free)**.
-   Its URL will be `https://<username>-<space-name>.hf.space`.
-2. Create an access token with **write** permission (Settings → Access Tokens).
-3. Push the `backend/` folder to the Space. `backend/README.md` holds the Space configuration
-   and `backend/Dockerfile` builds the image:
+1. **New → Web Service**, then connect the GitHub repository.
+2. Set **Root Directory** `backend`, **Language** `Docker` and **Instance Type** `Free`.
+3. Add these environment variables:
 
-   ```bash
-   git remote add hf https://huggingface.co/spaces/<username>/<space-name>
-   git subtree push --prefix backend hf main
-   ```
+   | Key | Value | Why |
+   |---|---|---|
+   | `RL_MAX_LOADED_MODELS` | `1` | keep one embedding model in memory (the free instance has 512 MB) |
+   | `RL_TORCH_THREADS` | `1` | the free instance has a fraction of one CPU |
+   | `MALLOC_ARENA_MAX` | `2` | lowers Python's memory use |
+   | `RL_MAX_UPLOAD_MB` | `2` | large PDFs take too long to embed on a free CPU |
+   | `RL_CORS_ORIGINS` | your Vercel URL | for example `https://retrieval-lab.vercel.app`, no trailing slash |
 
-   When asked for credentials, use your Hugging Face username and the token as the password.
-4. In the Space's **Settings → Variables and secrets**, add
-   `RL_CORS_ORIGINS` = your Vercel URL (for example `https://retrieval-lab.vercel.app`, no trailing
-   slash).
-5. Wait for the build (about 5–10 minutes the first time), then check
-   `https://<username>-<space-name>.hf.space/api/health`.
+4. Under **Advanced**, set **Health Check Path** to `/api/health`, then click **Create Web Service**.
+   The first build takes about 10 minutes. The backend URL looks like
+   `https://retrieval-lab-api.onrender.com`.
 
-To update the backend later, commit and repeat the `git subtree push` command.
+Render rebuilds the backend on every push to `main`.
+
+These settings were tested locally with Docker's memory and CPU limits set to match the free
+instance (512 MB RAM, 0.1 CPU). Small documents index in about 15–90 seconds; the slow end includes
+loading a model. A vector search takes about 3 seconds, and the first search after switching
+embedding models takes about 10 seconds.
+
+The same image also runs on Hugging Face Spaces: `backend/README.md` holds the Space configuration,
+and the image listens on port 7860 by default.
 
 ### Frontend on Vercel
 
 1. **Add New → Project**, then import the GitHub repository.
 2. Set **Root Directory** to `frontend`. Vercel detects Vite and uses `npm run build` with output
    `dist`.
-3. Under **Environment Variables**, add `VITE_API_URL` = `https://<username>-<space-name>.hf.space`.
+3. Under **Environment Variables**, add `VITE_API_URL` = the Render backend URL.
 4. Click **Deploy**. Every later push to `main` redeploys automatically.
 
 ### Limitations of the free hosting
 
-- **Data is not permanent.** The Space's disk resets on restart or redeploy, which removes uploaded
-  documents, indexes and experiments. Persistent storage is a paid Space add-on (set
-  `RL_DATA_DIR=/data`).
-- **Free Spaces sleep** after a period without traffic. The first request afterwards waits while
-  it starts up.
-- **There is no authentication.** Anyone with the link can upload and delete data. Treat the
-  deployment as a public demo.
+- **Slow.** The free instance has a fraction of one CPU. Use the deployment as a demo with small
+  documents, and run locally for real experiments.
+- **Sleeps when idle.** After about 15 minutes without traffic, the next request waits about a
+  minute while the service starts.
+- **Data is not permanent.** The disk resets on every restart or redeploy, which removes uploaded
+  documents, indexes and experiments.
+- **There is no authentication.** Anyone with the link can upload and delete data.
 
 ## Tests
 
