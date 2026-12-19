@@ -253,6 +253,60 @@ every hybrid result.
 To offer more embedding models, add any Sentence Transformers model name to `DEFAULT_EMBEDDING_MODELS`
 in `backend/app/config.py`.
 
+| Variable (frontend build) | Default | Meaning |
+|---|---|---|
+| `VITE_API_URL` | *(unset)* | public backend URL for a deployed frontend; unset means use the dev proxy |
+
+## Deployment
+
+The two halves deploy separately. The backend needs PyTorch, the embedding models and a writable
+disk, which serverless platforms such as Vercel do not provide.
+
+| Part | Host | Notes |
+|---|---|---|
+| Frontend | [Vercel](https://vercel.com) | static Vite build, redeployed on every push to `main` |
+| Backend | [Hugging Face Spaces](https://huggingface.co/spaces) (Docker) | free CPU tier: 2 vCPU, 16 GB RAM |
+
+### Backend on Hugging Face Spaces
+
+1. Create a Space: **New Space**, SDK **Docker**, template **Blank**, hardware **CPU basic (free)**.
+   Its URL will be `https://<username>-<space-name>.hf.space`.
+2. Create an access token with **write** permission (Settings → Access Tokens).
+3. Push the `backend/` folder to the Space. `backend/README.md` holds the Space configuration
+   and `backend/Dockerfile` builds the image:
+
+   ```bash
+   git remote add hf https://huggingface.co/spaces/<username>/<space-name>
+   git subtree push --prefix backend hf main
+   ```
+
+   When asked for credentials, use your Hugging Face username and the token as the password.
+4. In the Space's **Settings → Variables and secrets**, add
+   `RL_CORS_ORIGINS` = your Vercel URL (for example `https://retrieval-lab.vercel.app`, no trailing
+   slash).
+5. Wait for the build (about 5–10 minutes the first time), then check
+   `https://<username>-<space-name>.hf.space/api/health`.
+
+To update the backend later, commit and repeat the `git subtree push` command.
+
+### Frontend on Vercel
+
+1. **Add New → Project**, then import the GitHub repository.
+2. Set **Root Directory** to `frontend`. Vercel detects Vite and uses `npm run build` with output
+   `dist`.
+3. Under **Environment Variables**, add `VITE_API_URL` = `https://<username>-<space-name>.hf.space`.
+4. Click **Deploy**. Every later push to `main` redeploys automatically.
+
+### Limitations of the free hosting
+
+- **Data is not permanent.** The Space's disk resets on restart or redeploy, which removes uploaded
+  documents, indexes and experiments. Persistent storage is a paid Space add-on (set
+  `RL_DATA_DIR=/data`).
+- **Free Spaces sleep** after a period without traffic. The first request afterwards waits while
+  it starts up.
+- **There is no authentication.** Anyone with the link can upload and delete data. Treat the
+  deployment as a public demo.
+
 ## Tests
 
 ```bash
