@@ -1,5 +1,9 @@
 # Retrieval Lab
 
+**Live demo: [retrieval-lab-sandy.vercel.app](https://retrieval-lab-sandy.vercel.app/)**. It runs on free
+hosting: the first request after an idle period can take about a minute while the backend wakes up,
+uploads are limited to 2 MB, and data resets when the backend restarts. See [Deployment](#deployment).
+
 Retrieval Lab is an experimentation platform for understanding **why a RAG system retrieves the wrong
 information**. Upload documents, index them under different retrieval configurations (chunking strategy,
 chunk size and overlap, embedding model), run the same queries against all of them, and compare the
@@ -288,10 +292,11 @@ disk, which serverless platforms such as Vercel do not provide.
 
 Render rebuilds the backend on every push to `main`.
 
-These settings were tested locally with Docker's memory and CPU limits set to match the free
-instance (512 MB RAM, 0.1 CPU). Small documents index in about 15–90 seconds; the slow end includes
-loading a model. A vector search takes about 3 seconds, and the first search after switching
-embedding models takes about 10 seconds.
+Measured on the live free instance with a sample document: the first index build took about 50
+seconds, mostly loading the embedding model. Searches took about 100 ms for vector, under 1 ms for
+BM25 and about 50 ms for hybrid. Switching to another embedding model reloads it, so the first
+request with a new model is slower. These settings also hold up when Docker limits the container to
+the free instance's 512 MB RAM and 0.1 CPU.
 
 The same image also runs on Hugging Face Spaces: `backend/README.md` holds the Space configuration,
 and the image listens on port 7860 by default.
@@ -306,8 +311,9 @@ and the image listens on port 7860 by default.
 
 ### Limitations of the free hosting
 
-- **Slow.** The free instance has a fraction of one CPU. Use the deployment as a demo with small
-  documents, and run locally for real experiments.
+- **Small documents only.** The free instance has little CPU and memory, so a large PDF such as a
+  textbook takes far too long to embed. Use the deployment as a demo, and run locally for real
+  experiments.
 - **Sleeps when idle.** After about 15 minutes without traffic, the next request waits about a
   minute while the service starts.
 - **Data is not permanent.** The disk resets on every restart or redeploy, which removes uploaded
