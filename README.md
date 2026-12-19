@@ -287,7 +287,7 @@ disk, which serverless platforms such as Vercel do not provide.
    | `RL_TORCH_THREADS` | `1` | the free instance has a fraction of one CPU |
    | `MALLOC_ARENA_MAX` | `2` | lowers Python's memory use |
    | `RL_MAX_UPLOAD_MB` | `2` | large PDFs take too long to embed on a free CPU |
-   | `RL_CORS_ORIGINS` | your Vercel URL | for example `https://retrieval-lab.vercel.app`, no trailing slash |
+   | `RL_CORS_ORIGINS` | your Vercel URL | for example `https://your-project.vercel.app`, no trailing slash |
 
 4. Under **Advanced**, set **Health Check Path** to `/api/health`, then click **Create Web Service**.
    The first build takes about 10 minutes. The backend URL looks like
